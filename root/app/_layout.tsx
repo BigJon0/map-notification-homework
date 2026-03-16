@@ -2,6 +2,15 @@ import { useEffect } from "react";
 import * as Notifications from "expo-notifications";
 import { Stack, useRouter } from "expo-router";
 
+// Show notifications as banners even when the app is in the foreground
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
 export default function RootLayout() {
   const router = useRouter();
 
@@ -18,8 +27,9 @@ export default function RootLayout() {
           router.push({
             pathname: "/map",
             params: {
-              lat: eventData.latitude,
-              lng: eventData.longitude,
+              lat: eventData.latitude.toString(),
+              lng: eventData.longitude.toString(),
+              eventId: eventData.eventId?.toString(),
             },
           });
         }
@@ -30,7 +40,10 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <Stack/>
+    <Stack>
+      <Stack.Screen name="index" options={{ title: "CofC Campus Events" }} />
+      <Stack.Screen name="map" options={{ title: "Campus Map", headerShown: false }} />
+    </Stack>
   )
   // ... rest of your layout code
 }
